@@ -14,17 +14,17 @@ const {
 const authMiddleware = require("../middleware/authMiddleware");
 const roleMiddleware = require("../middleware/roleMiddleware");
 
-// Public Routes
+// ==================== Public Routes ====================
 router.post("/signup", signup);
 router.post("/signin", signin);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password/:token", resetPassword);
 
-// Protected Routes
+// ==================== Protected Routes ====================
 router.get("/profile", authMiddleware, profile);
 router.put("/change-password", authMiddleware, changePassword);
 
-// Admin Route
+// ==================== Admin Routes ====================
 router.get("/admin", authMiddleware, roleMiddleware("admin"), adminDashboard);
 
 module.exports = router;
