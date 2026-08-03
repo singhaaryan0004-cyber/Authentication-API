@@ -40,6 +40,8 @@ const signin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    console.log("Login Request:", email);
+
     const user = await User.findOne({ email });
 
     if (!user) {
@@ -72,13 +74,15 @@ const signin = async (req, res) => {
       token,
     });
   } catch (error) {
+    console.log(error);
+
     res.status(500).json({
       message: error.message,
     });
   }
 };
 
-// Change Password
+// ====================== CHANGE PASSWORD ======================
 const changePassword = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -101,17 +105,15 @@ const changePassword = async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-    user.password = hashedPassword;
+    user.password = await bcrypt.hash(newPassword, 10);
 
     await user.save();
 
     res.json({
       message: "Password changed successfully",
     });
-  } catch (err) {
-    console.log(err);
+  } catch (error) {
+    console.log(error);
 
     res.status(500).json({
       message: "Server Error",
@@ -155,15 +157,9 @@ const forgotPassword = async (req, res) => {
       });
     }
 
-    const resetToken = jwt.sign(
-      {
-        id: user._id,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "15m",
-      },
-    );
+    const resetToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "15m",
+    });
 
     res.status(200).json({
       message: "Password reset token generated",
@@ -179,27 +175,10 @@ const forgotPassword = async (req, res) => {
 // ====================== RESET PASSWORD ======================
 const resetPassword = async (req, res) => {
   try {
-    const token = req.params.token;
+    const { token } = req.params;
     const { password } = req.body;
 
-    if (!token) {
-      return res.status(400).json({
-        message: "Token is required",
-      });
-    }
-
-    if (!password) {
-      return res.status(400).json({
-        message: "Password is required",
-      });
-    }
-
-    console.log("Received Token:", token);
-    console.log("JWT Secret:", process.env.JWT_SECRET);
-
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    console.log("Decoded:", decoded);
 
     const user = await User.findById(decoded.id);
 
@@ -220,7 +199,6 @@ const resetPassword = async (req, res) => {
     console.log(error);
 
     res.status(400).json({
-      error: error.name,
       message: error.message,
     });
   }
